@@ -24,6 +24,7 @@ After changing Tailwind classes, rebuild the CSS with the command in `tailwind.c
 1. In Supabase, open Connect and copy the **Session pooler** connection string (Render cannot reach
    the direct one). Put the database password in it.
 2. In Render, choose New > Blueprint, pick this repository, and paste the string as `DATABASE_URL`.
+   It also asks for the two booking alert settings below.
 3. Render generates `ADMIN_PASSWORD`. Find it under the service's Environment tab.
 
 ## Booking alerts

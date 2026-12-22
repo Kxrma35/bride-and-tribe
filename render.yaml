@@ -21,6 +21,6 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: ALERT_EMAIL
-        value: info@bride-tribe.com
+        sync: false
       - key: RESEND_API_KEY
         sync: false
