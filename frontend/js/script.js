@@ -26,6 +26,11 @@ if (tiltZone && tiltCard && !reduceMotion) {
 
 let pollTimer = null;
 
+function stopPolling() {
+  clearInterval(pollTimer);
+  pollTimer = null;
+}
+
 function openModal(id) {
   $("modal-backdrop").classList.remove("hidden");
   ["auth-modal", "booking-modal"].forEach((m) =>
@@ -37,7 +42,7 @@ function openModal(id) {
 function closeModals() {
   $("modal-backdrop").classList.add("hidden");
   document.body.style.overflow = "";
-  clearInterval(pollTimer);
+  stopPolling();
 }
 
 document.querySelectorAll(".modal-close").forEach((b) =>
@@ -50,6 +55,10 @@ document.addEventListener("keydown", (e) => {
 
 // ==================== Auth ====================
 
+// Accounts are hidden until brides have something to do with one.
+// Set to true to bring back Sign In and Create Account.
+const ACCOUNTS_ON = false;
+
 let authMode = "signin";
 
 function showAuth(mode) {
@@ -58,7 +67,7 @@ function showAuth(mode) {
   $("auth-title").textContent = signup ? "Create Your Account" : "Welcome Back";
   $("auth-sub").textContent = signup
     ? "Join the Bride and Tribe family."
-    : "Sign in to manage your appointments.";
+    : "Sign in to your Bride and Tribe account.";
   $("auth-submit").textContent = signup ? "Create Account" : "Sign In";
   $("auth-switch-label").textContent = signup
     ? "Already have an account?"
@@ -105,30 +114,72 @@ $("auth-submit").addEventListener("click", async () => {
 
 function reflectAuthState() {
   const name = localStorage.getItem("bt_name");
-  const chip = $("user-chip");
-  const signInBtn = document.querySelector("header [data-auth='signin']");
-  if (getToken() && name) {
-    chip.textContent = `Karibu, ${name.split(" ")[0]}`;
-    chip.classList.remove("hidden");
-    if (signInBtn) signInBtn.classList.add("hidden");
-  } else {
-    chip.classList.add("hidden");
-    if (signInBtn) signInBtn.classList.remove("hidden");
-  }
+  const signedIn = Boolean(ACCOUNTS_ON && getToken() && name);
+  $("user-chip").textContent = signedIn ? `Karibu, ${name.split(" ")[0]}` : "";
+  document.querySelectorAll("[data-signed-in]").forEach((el) =>
+    el.classList.toggle("hidden", !signedIn)
+  );
+  document.querySelectorAll("[data-signed-out]").forEach((el) =>
+    el.classList.toggle("hidden", signedIn || !ACCOUNTS_ON)
+  );
 }
 reflectAuthState();
 
+document.querySelectorAll("[data-signout]").forEach((b) =>
+  b.addEventListener("click", () => {
+    localStorage.removeItem("bt_token");
+    localStorage.removeItem("bt_name");
+    reflectAuthState();
+  })
+);
+
+// ==================== Mobile menu ====================
+
+function setMenu(open) {
+  $("mobile-menu").classList.toggle("hidden", !open);
+  $("menu-toggle").setAttribute("aria-expanded", String(open));
+}
+$("menu-toggle").addEventListener("click", () =>
+  setMenu($("mobile-menu").classList.contains("hidden"))
+);
+$("mobile-menu").addEventListener("click", (e) => {
+  if (e.target.closest("a, button")) setMenu(false);
+});
+
 // ==================== Booking flow ====================
+
+let paymentsOn = false;
+
+function applyPayments(on) {
+  paymentsOn = on;
+  document.querySelectorAll("[data-payments]").forEach((el) =>
+    el.classList.toggle("hidden", (el.dataset.payments === "on") !== on)
+  );
+  $("bk-continue").textContent = on ? "Continue to Payment →" : "Request Appointment";
+}
+
+fetch(`${API}/config`)
+  .then((res) => res.json())
+  .then((config) => applyPayments(config.payments === true))
+  .catch(() => {}); // the page already reads as "request only"
+
+const POLL_EVERY_MS = 5000;
+const POLL_LIMIT_MS = 120000;
+const today = () => {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+$("bk-date").min = today();
 
 const BK_STEPS = ["bk-form", "bk-payment", "bk-waiting", "bk-success", "bk-failed"];
 
 function showBookingStep(step) {
   BK_STEPS.forEach((s) => $(s).classList.toggle("hidden", s !== step));
   const labels = {
-    "bk-form": ["Step 1 of 2 — Details", "Book Your Appointment"],
+    "bk-form": [paymentsOn ? "Step 1 of 2 — Details" : "Appointment", "Book Your Appointment"],
     "bk-payment": ["Step 2 of 2 — Payment", "Secure Your Booking"],
     "bk-waiting": ["Payment", "Almost There"],
-    "bk-success": ["Confirmed", "You're All Set"],
+    "bk-success": paymentsOn ? ["Confirmed", "You're All Set"] : ["Request sent", "Thank You"],
     "bk-failed": ["Payment", "Something Went Wrong"],
   };
   $("bk-step-label").textContent = labels[step][0];
@@ -142,12 +193,67 @@ document.querySelectorAll("[data-book]").forEach((b) =>
   })
 );
 
+function bookingDetails() {
+  return {
+    name: $("bk-name").value.trim(),
+    email: $("bk-email").value.trim(),
+    phone: $("bk-phone").value.trim(),
+    date: $("bk-date").value,
+    time: $("bk-time").value,
+    notes: $("bk-notes").value.trim(),
+  };
+}
+
+function showBookingDone(title, message) {
+  $("bk-done-title").textContent = title;
+  $("bk-done-msg").textContent = message;
+  $("bk-summary").innerHTML =
+    `<strong>Date:</strong> ${$("bk-date").value || "To be confirmed"}<br />` +
+    `<strong>Time:</strong> ${$("bk-time").value || "To be confirmed"}<br />` +
+    `<strong>Location:</strong> Bride and Tribe Bridal Atelier, Karen, Nairobi`;
+  showBookingStep("bk-success");
+}
+
+async function requestBooking() {
+  const err = $("bk-form-error");
+  $("bk-continue").disabled = true;
+  try {
+    const res = await fetch(`${API}/bookings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(bookingDetails()),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    showBookingDone(
+      "Request Received",
+      "Thank you. One of our sisters will call you to confirm your appointment."
+    );
+  } catch (e) {
+    err.textContent = e instanceof TypeError || e instanceof SyntaxError || !e.message
+      ? "We couldn't send your request. Please try again."
+      : e.message;
+    err.classList.remove("hidden");
+  } finally {
+    $("bk-continue").disabled = false;
+  }
+}
+
 $("bk-continue").addEventListener("click", () => {
   const err = $("bk-form-error");
   err.classList.add("hidden");
   if (!$("bk-name").value.trim() || !$("bk-phone").value.trim()) {
     err.textContent = "Name and phone number are required";
     err.classList.remove("hidden");
+    return;
+  }
+  if ($("bk-date").value && $("bk-date").value < today()) {
+    err.textContent = "Choose a date from today onwards";
+    err.classList.remove("hidden");
+    return;
+  }
+  if (!paymentsOn) {
+    requestBooking();
     return;
   }
   // Prefill the M-Pesa number with the contact number
@@ -173,15 +279,7 @@ $("bk-pay").addEventListener("click", async () => {
     const res = await fetch(`${API}/bookings/pay`, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        name: $("bk-name").value.trim(),
-        email: $("bk-email").value.trim(),
-        phone: $("bk-phone").value.trim(),
-        date: $("bk-date").value,
-        time: $("bk-time").value,
-        notes: $("bk-notes").value.trim(),
-        mpesaPhone,
-      }),
+      body: JSON.stringify({ ...bookingDetails(), mpesaPhone }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Payment could not be started");
@@ -201,29 +299,47 @@ $("bk-pay").addEventListener("click", async () => {
 
 function pollBooking(orderId) {
   clearInterval(pollTimer);
-  pollTimer = setInterval(async () => {
+  const startedAt = Date.now();
+  const timer = setInterval(async () => {
+    if (Date.now() - startedAt > POLL_LIMIT_MS) {
+      clearInterval(timer);
+      showBookingFailed(
+        "We haven't received confirmation from M-Pesa yet. If you entered your PIN, " +
+        "check your M-Pesa messages before trying again so you don't pay twice."
+      );
+      return;
+    }
     try {
       const res = await fetch(`${API}/bookings/status/${orderId}`);
       const data = await res.json();
+      if (timer !== pollTimer) return; // cancelled or replaced meanwhile
       if (!data.order || data.order.status === "pending") return;
-      clearInterval(pollTimer);
+      clearInterval(timer);
+      pollTimer = null;
       if (data.order.status === "paid") {
-        $("bk-summary").innerHTML =
-          `<strong>Date:</strong> ${$("bk-date").value || "To be confirmed"}<br />` +
-          `<strong>Time:</strong> ${$("bk-time").value || "To be confirmed"}<br />` +
-          `<strong>Location:</strong> Bride and Tribe Bridal Atelier, Karen, Nairobi`;
-        showBookingStep("bk-success");
+        showBookingDone(
+          "Appointment Confirmed",
+          "We've received your KES 5,000 reservation. One of our sisters will call you " +
+          "24 hours before your appointment to confirm."
+        );
       } else {
-        showBookingStep("bk-failed");
+        showBookingFailed("The request was cancelled or declined. You can try again.");
       }
     } catch {
       /* keep polling */
     }
-  }, 4000);
+  }, POLL_EVERY_MS);
+  pollTimer = timer;
+}
+
+function showBookingFailed(message) {
+  stopPolling();
+  $("bk-fail-msg").textContent = message;
+  showBookingStep("bk-failed");
 }
 
 $("bk-cancel").addEventListener("click", () => {
-  clearInterval(pollTimer);
+  stopPolling();
   showBookingStep("bk-payment");
 });
 

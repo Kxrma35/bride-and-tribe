@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Bookings — Bride and Tribe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; background: #FAF5EE; color: #1E1712; }
+    header { background: #1E1712; color: #fff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header strong { font-size: 18px; }
+    header span { color: #E5D09A; font-size: 13px; margin-left: 10px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+    button { font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; border: 0; border-radius: 3px; padding: 11px 20px; background: #1E1712; color: #EDE0C4; }
+    button:hover { background: #B85638; }
+    button.plain { background: none; color: #E5D09A; padding: 6px 0; text-decoration: underline; }
+    button.small { padding: 5px 10px; font-size: 12px; margin-left: 8px; }
+    #login { max-width: 360px; margin: 10vh auto 0; }
+    label { display: block; font-size: 13px; margin-bottom: 6px; }
+    input { width: 100%; padding: 12px; font: inherit; border: 1px solid #C09A48; border-radius: 3px; background: #fff; margin-bottom: 14px; }
+    .error { color: #9b1c1c; min-height: 1.5em; margin: 12px 0; }
+    .totals { display: flex; gap: 40px; flex-wrap: wrap; margin-bottom: 28px; }
+    .totals b { display: block; font-size: 30px; font-weight: 300; }
+    .totals div { font-size: 13px; color: #6d5d4b; }
+    .totals b { color: #1E1712; }
+    .scroll { overflow-x: auto; background: #fff; border: 1px solid #EDE0C4; border-radius: 4px; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid #F5EEE5; vertical-align: top; }
+    th { font-size: 12px; font-weight: 600; color: #6d5d4b; }
+    td small { display: block; color: #6d5d4b; }
+    td.notes { max-width: 240px; overflow-wrap: anywhere; }
+    .paid { color: #2D6A5C; font-weight: 600; }
+    .pending { color: #8a6512; font-weight: 600; }
+    .failed { color: #9b1c1c; }
+    .empty { padding: 40px; text-align: center; color: #6d5d4b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Bride &amp; Tribe</strong><span>Bookings</span></div>
+    <button id="signout" class="plain" hidden>Sign out</button>
+  </header>
+  <main>
+    <form id="login" hidden>
+      <label for="password">Staff password</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <button>View bookings</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+
+    <section id="bookings" hidden>
+      <div class="totals">
+        <div><b id="total-bookings">0</b>Booking requests</div>
+        <div id="paid-wrap" hidden><b id="total-paid">KES 0</b>Reservation fees received</div>
+      </div>
+      <p id="load-error" class="error" role="alert" hidden></p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Bride</th><th>Contact</th><th>Appointment</th><th>Notes</th><th>Payment</th><th>Booked</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" class="empty" hidden>No bookings yet. New ones appear here automatically.</p>
+      </div>
+    </section>
+  </main>
+  <script src="js/admin.js"></script>
+</body>
+</html>

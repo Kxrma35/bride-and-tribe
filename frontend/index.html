@@ -10,32 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            cream: "#FAF5EE",
-            charcoal: "#1E1712",
-            gold: "#C09A48",
-            goldlight: "#E5D09A",
-            terracotta: "#B85638",
-            teal: "#2D6A5C",
-            champagne: "#EDE0C4",
-            ink: "#281E14",
-            mist: "#F5EEE5",
-            obsidian: "#100D09",
-            footer: "#0D1F1B",
-          },
-          fontFamily: {
-            sans: ["Inter", "system-ui", "sans-serif"],
-          },
-        },
-      },
-    };
-  </script>
+  <link rel="stylesheet" href="tailwind.css" />
 </head>
 
 <body class="font-sans bg-cream text-charcoal overflow-x-hidden antialiased">
@@ -48,8 +23,8 @@
           <img src="images/dresses/logo.jpeg" alt="Bride and Tribe logo" class="w-full h-full object-cover" />
         </div>
         <div>
-          <span class="block text-lg font-bold tracking-wide leading-tight">Bride &amp; Tribe</span>
-          <span class="block text-[10px] tracking-[0.22em] text-gold mt-0.5">BRIDAL ATELIER</span>
+          <span class="block text-lg font-bold tracking-wide leading-tight whitespace-nowrap">Bride &amp; Tribe</span>
+          <span class="block text-[10px] tracking-[0.22em] text-gold mt-0.5 whitespace-nowrap">BRIDAL ATELIER</span>
         </div>
       </a>
 
@@ -61,15 +36,29 @@
       </nav>
 
       <div class="flex items-center gap-3">
-        <button data-auth="signin" class="hidden sm:block text-xs font-medium tracking-[0.08em] px-4 py-2 rounded-sm border border-gold/40 hover:border-gold hover:text-gold transition">
+        <div class="hidden sm:flex items-center gap-3">
+        <button data-auth="signin" data-signed-out class="hidden text-xs font-medium tracking-[0.08em] px-4 py-2 rounded-sm border border-gold/40 hover:border-gold hover:text-gold transition">
           Sign In
         </button>
-        <span id="user-chip" class="hidden text-xs font-medium text-gold"></span>
+        <span id="user-chip" data-signed-in class="hidden text-xs font-medium text-gold"></span>
+        <button data-signout data-signed-in class="hidden text-xs font-medium text-ink/60 hover:text-ink underline transition">Sign Out</button>
+        </div>
         <button data-book class="text-xs font-semibold tracking-[0.1em] px-5 py-2.5 rounded-sm bg-charcoal text-champagne hover:bg-terracotta transition">
-          Book Appointment
+          Book<span class="hidden sm:inline"> Appointment</span>
         </button>
+        <button id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" class="md:hidden w-10 h-10 flex items-center justify-center text-2xl leading-none">&#9776;</button>
       </div>
     </div>
+    <nav id="mobile-menu" class="hidden md:hidden border-t border-gold/15 bg-cream px-6 py-3">
+      <div class="flex flex-col">
+        <a href="#our-story" class="py-3 text-sm font-medium text-ink/75">Our Story</a>
+        <a href="#collections" class="py-3 text-sm font-medium text-ink/75">Collections</a>
+        <a href="#craftsmanship" class="py-3 text-sm font-medium text-ink/75">Craftsmanship</a>
+        <a href="#contact" class="py-3 text-sm font-medium text-ink/75">Contact</a>
+        <button data-auth="signin" data-signed-out class="hidden sm:hidden py-3 text-left text-sm font-medium text-gold">Sign In</button>
+        <button data-signout data-signed-in class="hidden sm:hidden py-3 text-left text-sm font-medium text-gold">Sign Out</button>
+      </div>
+    </nav>
   </header>
 
   <!-- ============ Hero ============ -->
@@ -105,7 +94,7 @@
       <div class="absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-cream/60 to-transparent"></div>
       <div class="absolute bottom-10 right-10 bg-obsidian/85 backdrop-blur px-5 py-3 rounded-sm">
         <div class="text-[10px] tracking-[0.18em] text-gold uppercase">New Arrivals</div>
-        <div class="text-white font-light mt-1">World Collection 2025</div>
+        <div class="text-white font-light mt-1">World Collection 2026</div>
       </div>
     </div>
   </section>
@@ -153,7 +142,7 @@
 
     <div class="max-w-7xl mx-auto px-6 lg:px-20 relative">
       <div class="text-center mb-20">
-        <p class="text-[11px] tracking-[0.22em] text-gold uppercase mb-4">World Collection 2025</p>
+        <p class="text-[11px] tracking-[0.22em] text-gold uppercase mb-4">World Collection 2026</p>
         <h2 class="text-3xl lg:text-6xl text-white leading-[1.1] max-w-2xl mx-auto">
           Gowns That Speak<br /><span class="font-bold text-gold">Before You Do.</span>
         </h2>
@@ -246,11 +235,12 @@
         Every Bride &amp; Tribe experience begins with a private one-on-one consultation.
         Try on as many gowns as you need, with champagne and a sister by your side.
       </p>
-      <p class="text-sm text-gold mb-12">Appointment booking requires a KES 5,000 reservation fee, redeemable against any purchase.</p>
+      <p class="text-sm text-gold mb-12" data-payments="off">Tell us when suits you, and one of the sisters will call to confirm.</p>
+      <p class="hidden text-sm text-gold mb-12" data-payments="on">Appointment booking requires a KES 5,000 reservation fee, redeemable against any purchase.</p>
       <button data-book class="bg-gold text-charcoal px-12 py-[18px] text-[13px] font-bold tracking-[0.12em] uppercase rounded-sm hover:bg-white hover:-translate-y-0.5 transition">
         Reserve My Appointment
       </button>
-      <p class="text-xs text-white/30 mt-5">Accepts M-Pesa &middot; Card &amp; PayPal coming soon</p>
+      <p class="hidden text-xs text-white/30 mt-5" data-payments="on">Accepts M-Pesa &middot; Card &amp; PayPal coming soon</p>
     </div>
   </section>
 
@@ -269,7 +259,7 @@
             </div>
           </div>
           <p class="text-[13px] leading-[1.75] max-w-[260px]">Nairobi's home for luxury bridal gowns, founded by four sisters who put family — and every bride — first.</p>
-          <div class="mt-7 flex gap-3">
+          <div data-signed-out class="hidden mt-7 flex gap-3">
             <button data-auth="signin" class="text-xs px-4 py-2 rounded-sm border border-gold/30 text-gold tracking-wide">Sign In</button>
             <button data-auth="signup" class="text-xs font-semibold px-4 py-2 rounded-sm bg-gold text-charcoal tracking-wide">Create Account</button>
           </div>
@@ -294,10 +284,9 @@
         <div>
           <div class="text-[11px] tracking-[0.18em] text-gold uppercase mb-5">Connect</div>
           <ul class="space-y-3 text-[13px]">
-            <li>hello@brideandtribe.co.ke</li>
-            <li>+254 700 000 000</li>
+            <li><a href="mailto:info@bride-tribe.com" class="hover:text-white transition">info@bride-tribe.com</a></li>
+            <li><a href="tel:+254143859538" class="hover:text-white transition">+254 143 859 538</a></li>
             <li>Karen, Nairobi</li>
-            <li><a href="#" class="hover:text-white transition">Instagram</a></li>
           </ul>
         </div>
       </div>
@@ -316,7 +305,7 @@
     <div id="auth-modal" class="hidden relative bg-cream w-full max-w-[480px] rounded overflow-hidden shadow-2xl">
       <div class="bg-charcoal px-10 pt-8 pb-7 text-center relative">
         <h3 id="auth-title" class="text-[28px] font-normal text-white">Welcome Back</h3>
-        <p id="auth-sub" class="text-[13px] text-white/50 mt-2">Sign in to manage your appointments.</p>
+        <p id="auth-sub" class="text-[13px] text-white/50 mt-2">Sign in to your Bride and Tribe account.</p>
         <button class="modal-close absolute top-4 right-5 text-2xl text-white/50 leading-none">&times;</button>
       </div>
       <div class="p-10">
@@ -345,7 +334,7 @@
     <div id="booking-modal" class="hidden relative bg-cream w-full max-w-[600px] rounded overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="bg-charcoal px-10 py-7 flex justify-between items-center sticky top-0">
         <div>
-          <div id="bk-step-label" class="text-[10px] tracking-[0.22em] text-gold uppercase">Step 1 of 2 — Details</div>
+          <div id="bk-step-label" class="text-[10px] tracking-[0.22em] text-gold uppercase">Appointment</div>
           <h3 id="bk-title" class="text-2xl text-white font-normal mt-1.5">Book Your Appointment</h3>
         </div>
         <button class="modal-close text-2xl text-white/40 leading-none">&times;</button>
@@ -368,12 +357,12 @@
           </div>
         </div>
         <div class="mb-5"><label class="block text-[11px] tracking-[0.12em] uppercase mb-2" for="bk-notes">Notes (optional)</label><textarea id="bk-notes" rows="3" placeholder="E.g. wedding date, style preferences, group size..." class="w-full px-4 py-3 text-sm bg-mist border border-gold/25 rounded-sm focus:outline-none focus:border-gold resize-none"></textarea></div>
-        <div class="bg-gold/[0.08] border border-gold/20 rounded-sm px-5 py-4 mb-5 text-[13px] leading-relaxed">
+        <div data-payments="on" class="hidden bg-gold/[0.08] border border-gold/20 rounded-sm px-5 py-4 mb-5 text-[13px] leading-relaxed">
           <strong>Reservation Fee: KES 5,000</strong><br />
           <span class="opacity-65">Fully redeemable against any gown purchase. Secures your private appointment slot.</span>
         </div>
         <p id="bk-form-error" class="hidden text-sm bg-red-50 text-red-800 px-4 py-3 mb-4 rounded-sm"></p>
-        <button id="bk-continue" class="w-full bg-charcoal text-champagne py-[15px] text-[13px] font-semibold tracking-[0.1em] uppercase rounded-sm hover:bg-terracotta transition">Continue to Payment &rarr;</button>
+        <button id="bk-continue" class="w-full bg-charcoal text-champagne py-[15px] text-[13px] font-semibold tracking-[0.1em] uppercase rounded-sm hover:bg-terracotta transition">Request Appointment</button>
       </div>
 
       <!-- Step: payment -->
@@ -408,8 +397,8 @@
       <!-- Step: success -->
       <div id="bk-success" class="hidden p-10 text-center">
         <div class="w-[72px] h-[72px] rounded-full bg-gold/[0.12] border-2 border-gold flex items-center justify-center mx-auto mb-7 text-[28px] text-gold">&#10003;</div>
-        <h3 class="text-[32px] font-normal mb-3">Appointment Confirmed</h3>
-        <p class="text-[15px] text-ink/65 leading-[1.75] max-w-sm mx-auto mb-4">We've received your KES 5,000 reservation. One of our sisters will call you 24 hours before your appointment to confirm.</p>
+        <h3 id="bk-done-title" class="text-[32px] font-normal mb-3">Request Received</h3>
+        <p id="bk-done-msg" class="text-[15px] text-ink/65 leading-[1.75] max-w-sm mx-auto mb-4">Thank you. One of our sisters will call you to confirm your appointment.</p>
         <div id="bk-summary" class="bg-gold/[0.08] border border-gold/20 rounded-sm px-5 py-4 my-6 text-[13px] leading-[1.8] text-left inline-block"></div>
         <div><button class="modal-close bg-charcoal text-champagne px-10 py-3.5 text-[13px] font-semibold tracking-wide uppercase rounded-sm">Close</button></div>
       </div>
@@ -417,7 +406,7 @@
       <!-- Step: failed -->
       <div id="bk-failed" class="hidden p-10 text-center">
         <h3 class="text-2xl mb-3">Payment not completed</h3>
-        <p class="text-sm text-ink/65 leading-relaxed max-w-sm mx-auto mb-6">The request was cancelled or timed out. No money was taken — you can try again.</p>
+        <p id="bk-fail-msg" class="text-sm text-ink/65 leading-relaxed max-w-sm mx-auto mb-6">The request was cancelled or timed out. No money was taken — you can try again.</p>
         <button id="bk-retry" class="bg-gold text-charcoal px-10 py-3.5 text-[13px] font-bold tracking-wide uppercase rounded-sm">Try Again</button>
       </div>
     </div>

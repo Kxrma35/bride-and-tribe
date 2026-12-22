@@ -31,7 +31,7 @@ def normalize_phone(phone: str) -> str:
     p = str(phone).replace(" ", "").replace("+", "").replace("-", "")
     if p.startswith("0"):
         p = "254" + p[1:]
-    if not (p.startswith("2547") or p.startswith("2541")) or len(p) != 12:
+    if not p.isdigit() or not (p.startswith("2547") or p.startswith("2541")) or len(p) != 12:
         raise ValueError("Use a valid Kenyan number, e.g. 07XXXXXXXX")
     return p
 

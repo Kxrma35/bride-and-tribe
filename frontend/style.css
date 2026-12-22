@@ -10,7 +10,7 @@
 
 .tilt-card {
   transform-style: preserve-3d;
-  transition: transform 0.14s ease-out;
+  transition: transform var(--duration-quick, 150ms) var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1));
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(192, 154, 72, 0.08);
 }
 
@@ -20,5 +20,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .tilt-card { transition: none; }
+  * { transition: none !important; animation: none !important; }
 }

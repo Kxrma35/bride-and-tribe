@@ -3,6 +3,9 @@ services:
     build: ./backend
     environment:
       JWT_SECRET: ${JWT_SECRET:?set in .env}
+      DB_DIR: /app/data
+      PAYMENTS_ENABLED: ${PAYMENTS_ENABLED:-false}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DARAJA_ENV: ${DARAJA_ENV:-sandbox}
       DARAJA_CONSUMER_KEY: ${DARAJA_CONSUMER_KEY:-}
       DARAJA_CONSUMER_SECRET: ${DARAJA_CONSUMER_SECRET:-}
