@@ -5,6 +5,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set in .env}
       DB_DIR: /app/data
       PAYMENTS_ENABLED: ${PAYMENTS_ENABLED:-false}
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DARAJA_ENV: ${DARAJA_ENV:-sandbox}
       DARAJA_CONSUMER_KEY: ${DARAJA_CONSUMER_KEY:-}

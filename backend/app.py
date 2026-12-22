@@ -17,6 +17,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from db import IntegrityError, get_db, init_db  # noqa: E402  (reads the settings above)
 import mpesa  # noqa: E402
+import notify  # noqa: E402
 
 app = Flask(__name__)
 # Only needed when the page runs on its own dev server; the live site is one origin
@@ -397,6 +398,7 @@ def booking_request():
         db.commit()
     finally:
         db.close()
+    notify.booking_alert(booking)
     return jsonify({"ok": True}), 201
 
 

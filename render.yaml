@@ -20,3 +20,7 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
+      - key: ALERT_EMAIL
+        value: info@bride-tribe.com
+      - key: RESEND_API_KEY
+        sync: false

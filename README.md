@@ -26,6 +26,17 @@ After changing Tailwind classes, rebuild the CSS with the command in `tailwind.c
 2. In Render, choose New > Blueprint, pick this repository, and paste the string as `DATABASE_URL`.
 3. Render generates `ADMIN_PASSWORD`. Find it under the service's Environment tab.
 
+## Booking alerts
+
+Each new appointment request is emailed to `ALERT_EMAIL` through [Resend](https://resend.com).
+
+1. Sign up to Resend **with the `ALERT_EMAIL` address**. Until a domain is verified there, Resend
+   only delivers to the account's own address.
+2. Create an API key with sending access and set it as `RESEND_API_KEY` in Render.
+
+To send from your own domain, verify it in Resend and set `ALERT_FROM`. If an email fails, the
+request is still saved and shown on the staff page, and the reason is in the Render logs.
+
 ## Payments
 
 M-Pesa is off unless `PAYMENTS_ENABLED=true`. Turning it on for real customers needs production

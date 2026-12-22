@@ -8,12 +8,19 @@ from unittest import mock
 
 os.environ.update(
     DB_DIR=tempfile.mkdtemp(), DATABASE_URL="", JWT_SECRET="test-secret-that-is-long-enough-123",
-    ADMIN_PASSWORD="staff", PAYMENTS_ENABLED="false",
+    ADMIN_PASSWORD="staff", PAYMENTS_ENABLED="false", RESEND_API_KEY="", ALERT_EMAIL="",
 )
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import app as site  # noqa: E402
 
 BRIDE = {"name": "Wanjiku", "phone": "0712345678", "date": "2099-01-10", "time": "10:00 AM"}
+
+
+class InlineThread:
+    """Runs the work at once, so tests can see the result."""
+
+    def __init__(self, target, args):
+        self.start = lambda: target(*args)
 
 
 class BookingTests(unittest.TestCase):
@@ -43,6 +50,32 @@ class BookingTests(unittest.TestCase):
             self.assertEqual(res.status_code, 400, change)
         self.assertEqual(self.client.post("/api/bookings", json=[1]).status_code, 400)
         self.assertEqual(self.bookings(), [])
+
+    def request_with_alerts(self, booking, **post):
+        settings = {"RESEND_API_KEY": "re_test", "ALERT_EMAIL": "staff@example.com"}
+        with mock.patch.dict(os.environ, settings), \
+             mock.patch.object(site.notify, "Thread", InlineThread), \
+             mock.patch.object(site.notify.requests, "post", **post) as sent:
+            return self.client.post("/api/bookings", json=booking), sent
+
+    def test_request_emails_the_staff(self):
+        res, sent = self.request_with_alerts({**BRIDE, "name": "Wanjiku\nKamau"})
+        self.assertEqual(res.status_code, 201)
+        email = sent.call_args.kwargs["json"]
+        self.assertEqual(email["to"], ["staff@example.com"])
+        self.assertEqual(email["subject"], "New appointment request: Wanjiku Kamau")
+        self.assertIn("0712345678", email["text"])
+
+    def test_bad_request_sends_no_email(self):
+        _, sent = self.request_with_alerts({**BRIDE, "phone": "12"})
+        sent.assert_not_called()
+
+    def test_email_failure_keeps_the_booking(self):
+        failure = site.notify.requests.ConnectionError("offline")
+        with self.assertLogs("notify", "ERROR"):
+            res, _ = self.request_with_alerts(BRIDE, side_effect=failure)
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(len(self.bookings()), 1)
 
     def test_payments_are_off_by_default(self):
         self.assertEqual(self.client.get("/api/config").get_json(), {"payments": False})
